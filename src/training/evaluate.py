@@ -24,7 +24,6 @@ from sklearn.inspection import permutation_importance
 from sklearn.metrics import (
     accuracy_score,
     average_precision_score,
-    brier_score_loss,
     confusion_matrix,
     f1_score,
     precision_recall_curve,
