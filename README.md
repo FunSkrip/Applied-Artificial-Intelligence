@@ -10,8 +10,8 @@ long_trip = (trip_duration_min >= threshold)   # 90-й перцентиль, ≈
 
 Репозиторий самодостаточен для кода и Docker: обученная модель, сервис, тесты,
 отчёты и CI лежат внутри. Сырые данные (110 МБ) и блокноты Colab в git не
-входят — данные скачиваются скриптом `src/data/download.py`, блокноты ЛР4–5
-сдаются отдельно.
+входят — данные скачиваются скриптом `src/data/download.py`, блокноты сдаются
+отдельно.
 
 ## Что внутри
 
@@ -21,7 +21,6 @@ long_trip = (trip_duration_min >= threshold)   # 90-й перцентиль, ≈
 | `Dockerfile`, `docker-compose.yml` | ЛР6: упаковка в контейнер |
 | `models/baseline.joblib`, `baseline_meta.json` | обученная модель и порог (включены в git) |
 | `src/data/`, `src/features/`, `src/quality/` | пайплайн: загрузка, очистка, фичи, data-контракт |
-| `src/training/` | обучение baseline + HistGradientBoosting, MLflow |
 | `tests/` | 30 тестов: очистка, фичи, GX-контракт, API, UI |
 | `.github/workflows/ci.yml` | CI: lint + tests + docker (сборка и smoke-test образа) |
 
@@ -51,27 +50,15 @@ docker build -t nyc-taxi-api:1.0 .
 docker run -d --rm --name nyc-taxi-api -p 8000:8000 nyc-taxi-api:1.0
 ```
 
-## Как воспроизвести обучение (ЛР4)
+## Модель
 
-```powershell
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
+В репозитории лежит готовая модель `models/baseline.joblib` и метаданные
+`models/baseline_meta.json`: порог `long_trip` = 25.2 мин, метрики на test —
+ROC-AUC **0.9297**, PR-AUC 0.7137, F1 0.6171,
+`mlflow_run_id = 0bb3f372b4594d78aeaa2157c626c01d`.
 
-.venv\Scripts\python -m src.data.download   # скачает parquet (~110 МБ)
-.venv\Scripts\python -m src.data.clean
-.venv\Scripts\python -m src.features.build
-.venv\Scripts\python -m src.training.train
-```
-
-MLflow UI (Windows):
-
-```powershell
-$env:MLFLOW_ALLOW_FILE_STORE='true'
-.venv\Scripts\python -m mlflow ui --backend-store-uri file:///D:/OpenMusGG/mlruns
-```
-
-Метрики лучшей модели (test): ROC-AUC **0.9297**, PR-AUC 0.7137, F1 0.6171.
-Порог `long_trip` = 25.2 мин, `mlflow_run_id = 0bb3f372b4594d78aeaa2157c626c01d`.
+Переобучение для запуска ЛР6 не требуется — Docker собирается сразу после
+клонирования.
 
 ## Тесты и линт (ЛР5)
 
@@ -89,12 +76,11 @@ CI запускается на каждый push/PR: `lint` → `tests` → `doc
 В git не входят (110 МБ). Источник:
 https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2019-01.parquet
 
-Скачивание: `python -m src.data.download` (или ячейка в ноутбуке ЛР4).
+Скачивание: `python -m src.data.download`.
 После очистки: 7 470 827 строк, класс 1 — около 10 %.
 
 ## Отчёты
 
-- `reports/lab4_mlflow.md` — ЛР4;
 - `reports/lab5_ci.md` — ЛР5;
 - `reports/lab6_api.md` — ЛР6 (архитектура, API, UI, Docker, тесты).
 

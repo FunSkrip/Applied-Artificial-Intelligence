@@ -1,7 +1,7 @@
 [project]
 name = "nyc-taxi-long-trip"
 version = "0.1.0"
-description = "NYC Taxi: классификация длительных поездок (ЛР4-6)"
+description = "NYC Taxi: классификация длительных поездок (ЛР5-6)"
 requires-python = ">=3.10"
 
 [tool.ruff]

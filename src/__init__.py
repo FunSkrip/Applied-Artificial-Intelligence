@@ -1,1 +1,1 @@
-"""NYC Taxi Long Trip: пакет с кодом ЛР4-6."""
+"""NYC Taxi Long Trip: пакет с кодом ЛР5-6."""

@@ -15,20 +15,3 @@ split:
   valid_frac: 0.15
   test_frac: 0.15
   random_state: 42
-
-baseline:
-  sample_rows: 1000000
-  max_iter: 1000
-
-model:
-  name: HistGradientBoostingClassifier
-  class_weight: balanced
-  max_iter: 200
-  learning_rate: 0.1
-  max_leaf_nodes: 31
-  l2_regularization: 0.0
-  random_state: 42
-
-mlflow:
-  tracking_uri: file:///D:/OpenMusGG/mlruns
-  experiment: nyc_taxi_long_trip

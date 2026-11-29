@@ -20,15 +20,12 @@ mlflow.db
 # блокноты — сдаются отдельно (Colab), в git не входят
 /notebooks/
 
-# отчёты: в репозитории только ЛР4-6
+# отчёты: в репозитории только ЛР5-6
 /reports/*
-!/reports/lab4_mlflow.md
 !/reports/lab5_ci.md
 !/reports/lab6_api.md
 !/reports/lab6_ui.png
 !/reports/lab6_ui_result.png
-!/reports/lab4_mlflow_figures/
-!/reports/lab4_mlflow_figures/**
 
 /docs/
 /submission/

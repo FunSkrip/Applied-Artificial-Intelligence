@@ -1,10 +1,10 @@
 """Сервис прогноза: загрузка joblib-пайплайна и предсказание long_trip.
 
-Логика построения признаков в точности повторяет `src/features/build.py` (A0):
+Логика построения признаков в точности повторяет `src/features/build.py`:
 - `pickup_hour`, `pickup_dayofweek` (0=пн..6=вс), `is_weekend` — из даты-времени посадки;
 - категории и зоны передаются как есть, порядок колонок == `schema.FEATURE_COLUMNS`.
 
-Пайплайн (готовит A4) = ColumnTransformer(OrdinalEncoder с unknown_value=-1 на
+Пайплайн = ColumnTransformer(OrdinalEncoder с unknown_value=-1 на
 категориальных признаках) + HistGradientBoostingClassifier; на вход `predict_proba`
 подаётся DataFrame ровно с теми колонками и в том же порядке, что и при обучении.
 """
@@ -35,7 +35,7 @@ class ModelService:
         """Читает метаданные модели (JSON).
 
         Порог длительности принимается и как `threshold`, и как
-        `long_trip_threshold_min` (формат, который пишет src/training/train.py);
+        `long_trip_threshold_min` (формат метаданных модели);
         отсутствие обоих ключей — ошибка.
         """
         if not self._meta_path.exists():
