@@ -1,0 +1,41 @@
+{
+  "features": [
+    "pickup_hour",
+    "pickup_dayofweek",
+    "is_weekend",
+    "passenger_count",
+    "VendorID",
+    "RatecodeID",
+    "store_and_fwd_flag",
+    "PULocationID",
+    "DOLocationID"
+  ],
+  "categorical_features": [
+    "VendorID",
+    "RatecodeID",
+    "store_and_fwd_flag",
+    "PULocationID",
+    "DOLocationID"
+  ],
+  "numeric_features": [
+    "pickup_hour",
+    "pickup_dayofweek",
+    "is_weekend",
+    "passenger_count"
+  ],
+  "long_trip_threshold_min": 25.2,
+  "model": "HistGradientBoostingClassifier",
+  "metrics_test": {
+    "roc_auc": 0.929709,
+    "pr_auc": 0.713721,
+    "f1": 0.617084,
+    "precision": 0.509932,
+    "recall": 0.781247,
+    "accuracy": 0.894381,
+    "rmse": 0.306796,
+    "brier": 0.094124
+  },
+  "mlflow_run_id": "0bb3f372b4594d78aeaa2157c626c01d",
+  "created_at": "2026-11-29T17:43:46.586453+00:00",
+  "note": "Обучен на train; retrain на train+valid не выполнялся (зафиксировано в отчёте ЛР4)"
+}

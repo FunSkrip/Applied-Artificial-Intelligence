@@ -6,19 +6,36 @@ __pycache__/
 .ruff_cache/
 .ipynb_checkpoints/
 
-# данные, модели и артефакты трекинга — в git не попадают
+# данные и артефакты трекинга — в git не попадают
 /data/
-/models/
 /mlruns/
 /mlartifacts/
 mlflow.db
 
-# локальные деливераблы — пушатся только при необходимости
-/notebooks/
-/reports/
-/docs/
+# модели: в репозитории только финальный baseline
+/models/*
+!/models/baseline.joblib
+!/models/baseline_meta.json
 
-# блокноты ЛР1–3 пользователя (основные, живут локально)
+# блокноты: в репозитории только ЛР4-5
+/notebooks/*
+!/notebooks/04_mlflow.ipynb
+!/notebooks/05_ci.ipynb
+
+# отчёты: в репозитории только ЛР4-6
+/reports/*
+!/reports/lab4_mlflow.md
+!/reports/lab5_ci.md
+!/reports/lab6_api.md
+!/reports/lab6_ui.png
+!/reports/lab6_ui_result.png
+!/reports/lab4_mlflow_figures/
+!/reports/lab4_mlflow_figures/**
+
+/docs/
+/submission/
+
+# блокноты ЛР1-3 пользователя (основные, живут локально)
 /Lab*.ipynb
 
 *.log

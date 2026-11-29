@@ -25,3 +25,27 @@ jobs:
           cache: pip
       - run: pip install -r requirements-ci.txt
       - run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t nyc-taxi-api:ci .
+      - name: Run container and smoke-test
+        run: |
+          docker run -d --name nyc-taxi-api-ci -p 8000:8000 nyc-taxi-api:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health; then
+              break
+            fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8000/health
+          curl -fsS http://127.0.0.1:8000/ | head -c 200
+      - name: Container logs
+        if: always()
+        run: docker logs nyc-taxi-api-ci || true
+      - name: Stop and remove container
+        if: always()
+        run: docker rm -f nyc-taxi-api-ci || true
