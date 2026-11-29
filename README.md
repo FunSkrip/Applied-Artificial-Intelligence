@@ -1,4 +1,4 @@
-# Applied-Artificial-Intelligence — ЛР4–6
+# Applied-Artificial-Intelligence — ЛР 5–6
 
 [![CI](https://github.com/FunSkrip/Applied-Artificial-Intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/FunSkrip/Applied-Artificial-Intelligence/actions/workflows/ci.yml)
 
