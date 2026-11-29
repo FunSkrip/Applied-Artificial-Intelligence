@@ -7,16 +7,16 @@ __pycache__/
 .ipynb_checkpoints/
 
 # данные, модели и артефакты трекинга — в git не попадают
-data/
-models/
-mlruns/
-mlartifacts/
+/data/
+/models/
+/mlruns/
+/mlartifacts/
 mlflow.db
 
 # локальные деливераблы — пушатся только при необходимости
-notebooks/
-reports/
-docs/
+/notebooks/
+/reports/
+/docs/
 
 # блокноты ЛР1–3 пользователя (основные, живут локально)
 /Lab*.ipynb
