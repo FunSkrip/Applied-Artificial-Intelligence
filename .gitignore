@@ -1,0 +1,21 @@
+.venv/
+.pip-cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# данные, модели и артефакты трекинга — в git не попадают
+data/
+models/
+mlruns/
+mlartifacts/
+mlflow.db
+
+# локальные деливераблы (Colab-блокноты и отчёты) — пушатся по требованию
+notebooks/
+reports/
+
+*.log
+.DS_Store
