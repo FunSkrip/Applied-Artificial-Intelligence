@@ -1,6 +1,10 @@
 """FastAPI-приложение «NYC Taxi Long Trip API» (ЛР6).
 
-Эндпоинты:
+Веб-интерфейс:
+- `GET /` — страница с формой и результатом прогноза (тёмная тема);
+- `GET /static/*` — статические файлы интерфейса.
+
+API:
 - `GET /health` — статус сервиса и загруженной модели;
 - `GET /model-info` — порог, признаки и версия модели;
 - `POST /predict` — предсказание `long_trip` для одной поездки.
@@ -20,11 +24,14 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.schemas import HealthResponse, ModelInfoResponse, PredictResponse, TripRequest
 from app.service import ModelService
 
 DEFAULT_MODEL_PATH: str = "models/baseline.joblib"
+STATIC_DIR: Path = Path(__file__).resolve().parent / "static"
 
 
 def _resolve_paths() -> tuple[Path, Path]:
@@ -45,7 +52,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="NYC Taxi Long Trip API",
-    version="1.0.0",
+    version="1.1.0",
     description=(
         "API прогноза длительных поездок NYC Yellow Taxi (2019-01). "
         "На вход — pre-trip признаки поездки, на выход — вероятность и класс "
@@ -58,6 +65,15 @@ app = FastAPI(
 def _service() -> ModelService:
     """Сервис, загруженный в lifespan."""
     return app.state.service
+
+
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def index() -> FileResponse:
+    """Веб-интерфейс: форма ввода и результат прогноза."""
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 @app.get("/health", response_model=HealthResponse, tags=["system"])

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NYC Taxi — прогноз длительной поездки</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+
+    <main class="page">
+      <header class="hero">
+        <div class="pill">ML microservice · FastAPI + Docker</div>
+        <h1>Длительная ли будет поездка?</h1>
+        <p class="subtitle">
+          Модель HistGradientBoosting на данных NYC Yellow Taxi (январь 2019).
+          Введите параметры посадки — сервис вернёт вероятность и класс поездки.
+        </p>
+        <div class="status" id="status">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">Проверяю сервис…</span>
+        </div>
+      </header>
+
+      <section class="grid">
+        <form id="predict-form" class="card form-card" autocomplete="off">
+          <h2>Параметры поездки</h2>
+
+          <div class="field">
+            <label for="pickup_datetime">Дата и время посадки</label>
+            <input
+              id="pickup_datetime"
+              name="tpep_pickup_datetime"
+              type="datetime-local"
+              value="2019-01-25T22:00"
+              required
+            />
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="passenger_count">Пассажиры</label>
+              <input id="passenger_count" type="number" min="1" max="6" value="1" required />
+            </div>
+            <div class="field">
+              <label for="VendorID">VendorID</label>
+              <select id="VendorID">
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="PULocationID">PULocationID — посадка</label>
+              <input id="PULocationID" type="number" min="1" max="263" value="230" required />
+            </div>
+            <div class="field">
+              <label for="DOLocationID">DOLocationID — высадка</label>
+              <input id="DOLocationID" type="number" min="1" max="263" value="132" required />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="RatecodeID">RatecodeID</label>
+              <select id="RatecodeID">
+                <option value="1" selected>1 — стандартный</option>
+                <option value="2">2 — JFK</option>
+                <option value="3">3 — Newark</option>
+                <option value="4">4 — Nassau/Westchester</option>
+                <option value="5">5 — negotiated</option>
+                <option value="6">6 — group ride</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="store_and_fwd_flag">store_and_fwd_flag</label>
+              <select id="store_and_fwd_flag">
+                <option value="N" selected>N</option>
+                <option value="Y">Y</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="presets">
+            <span>Пресеты:</span>
+            <button type="button" data-preset="jfk">JFK, вечер пятницы</button>
+            <button type="button" data-preset="short">Короткая поездка</button>
+            <button type="button" data-preset="bronx">Ночь, Бронкс → JFK</button>
+          </div>
+
+          <button type="submit" class="primary" id="submit-btn">
+            <span id="submit-label">Предсказать</span>
+          </button>
+
+          <p class="hint">
+            Используются только pre-trip данные: время, зоны, пассажиры, тариф.
+            Расстояние, стоимость и длительность в признаки не попадают.
+          </p>
+        </form>
+
+        <aside class="card result-card">
+          <h2>Результат</h2>
+
+          <div id="result-empty" class="empty">
+            <div class="empty-icon">◎</div>
+            <p>Здесь появится прогноз. Заполните форму или выберите пресет.</p>
+          </div>
+
+          <div id="result" class="result hidden">
+            <div class="prob-row">
+              <div class="prob"><span id="probability">—</span><span class="unit">%</span></div>
+              <div id="class-badge" class="badge-class">—</div>
+            </div>
+            <dl class="meta">
+              <div><dt>Порог длительности</dt><dd id="threshold">—</dd></div>
+              <div><dt>Вероятность</dt><dd id="prob-raw">—</dd></div>
+              <div><dt>Версия модели</dt><dd id="model-version">—</dd></div>
+            </dl>
+          </div>
+
+          <p class="error hidden" id="error"></p>
+
+          <div class="divider"></div>
+
+          <h3>О модели</h3>
+          <dl class="meta" id="model-info">
+            <div><dt>Название</dt><dd id="mi-name">—</dd></div>
+            <div><dt>Порог</dt><dd id="mi-threshold">—</dd></div>
+            <div><dt>Признаков</dt><dd id="mi-features">—</dd></div>
+            <div><dt>Статус</dt><dd id="mi-status">—</dd></div>
+          </dl>
+        </aside>
+      </section>
+
+      <footer>
+        <a href="/docs">Swagger UI</a>
+        <span>·</span>
+        <a href="/redoc">ReDoc</a>
+        <span>·</span>
+        <a href="/health">/health</a>
+        <span>·</span>
+        <span>NYC Yellow Taxi 2019-01 · long_trip = duration ≥ 90-го перцентиля</span>
+      </footer>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

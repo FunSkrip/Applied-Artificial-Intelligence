@@ -33,4 +33,13 @@ docker build -t nyc-taxi-api:1.0 .
 docker run -d -p 8000:8000 nyc-taxi-api:1.0
 ```
 
+После запуска:
+
+- веб-интерфейс — http://localhost:8000/ (тёмная тема, форма + пресеты);
+- Swagger UI — http://localhost:8000/docs;
+- health — http://localhost:8000/health.
+
+Вместо `docker run` можно использовать `docker compose up --build -d`
+(в compose добавлен healthcheck).
+
 Подробности — в `reports/*.md`.
