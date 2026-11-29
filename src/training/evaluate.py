@@ -34,6 +34,11 @@ from sklearn.metrics import (
     roc_curve,
 )
 
+try:
+    from sklearn.metrics import brier_score  # sklearn >= 1.8
+except ImportError:  # pragma: no cover
+    from sklearn.metrics import brier_score_loss as brier_score
+
 THRESHOLD: float = 0.5  # стандартный порог отсечения вероятности
 
 
@@ -58,7 +63,7 @@ def compute_metrics(
     y_proba = np.asarray(y_proba, dtype=np.float64)
     y_pred = (y_proba >= threshold).astype(np.int64)
 
-    brier = float(brier_score_loss(y_true, y_proba))
+    brier = float(brier_score(y_true, y_proba))
     return {
         "roc_auc": float(roc_auc_score(y_true, y_proba)),
         "pr_auc": float(average_precision_score(y_true, y_proba)),
