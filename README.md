@@ -8,7 +8,6 @@ long_trip = (trip_duration_min >= threshold)   # 90-й перцентиль, ≈
 
 ## Структура
 
-- `notebooks/` — Colab-блокноты ЛР4–6 (локальные деливераблы, в git не пушатся)
 - `src/data/` — загрузка, очистка, временной сплит
 - `src/features/` — построение признаков (антиутечка)
 - `src/quality/` — правила качества и контракт Great Expectations
