@@ -254,9 +254,7 @@ def log_model_safe(pipeline, artifact_path: str, trusted_types: list[str] | None
     except Exception as exc:  # noqa: BLE001 — совместимость версий mlflow/sklearn
         print(f"[warn] skops log_model не сработал: {exc}; пробую pickle", flush=True)
         try:
-            mlflow.sklearn.log_model(
-                pipeline, name=artifact_path, serialization_format="pickle"
-            )
+            mlflow.sklearn.log_model(pipeline, name=artifact_path, serialization_format="pickle")
         except Exception as exc2:  # noqa: BLE001
             print(f"[warn] pickle log_model не сработал: {exc2}; сохраняю joblib", flush=True)
             tmp = PROJECT_ROOT / "models" / "_tmp_model.joblib"
