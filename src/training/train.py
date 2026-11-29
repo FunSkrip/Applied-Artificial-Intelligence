@@ -235,25 +235,35 @@ def log_test_metrics(y_true: pd.Series, y_proba, figures_dir: Path, prefix: str)
     return metrics
 
 
-def log_model_safe(pipeline, artifact_path: str, trusted_types: list[str] | None = None) -> None:
-    """Логирует sklearn-модель в MLflow; при ошибке — fallback на joblib.
+DEFAULT_TRUSTED_TYPES: list[str] = [
+    "sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor",
+    "sklearn.compose._column_transformer._RemainderColsList",
+]
 
-    mlflow >= 3.18 сериализует sklearn через skops, который блокирует
-    внутренние типы HGB (TreePredictor) без явного доверия — поэтому для HGB
-    передаём trusted_types.
+
+def log_model_safe(pipeline, artifact_path: str, trusted_types: list[str] | None = None) -> None:
+    """Логирует sklearn-модель в MLflow с fallback'ами.
+
+    mlflow >= 3.x сериализует sklearn через skops, который блокирует внутренние
+    типы (TreePredictor у HGB, _RemainderColsList у ColumnTransformer) без явного
+    доверия. Если skops не сработал — пробуем pickle, затем joblib-артефакт.
     """
+    types = trusted_types or DEFAULT_TRUSTED_TYPES
     try:
-        mlflow.sklearn.log_model(pipeline, artifact_path, skops_trusted_types=trusted_types)
+        mlflow.sklearn.log_model(pipeline, name=artifact_path, skops_trusted_types=types)
     except Exception as exc:  # noqa: BLE001 — совместимость версий mlflow/sklearn
-        print(
-            f"[warn] mlflow.sklearn.log_model не сработал: {exc}; сохраняю joblib-артефакт",
-            flush=True,
-        )
-        tmp = PROJECT_ROOT / "models" / "_tmp_model.joblib"
-        tmp.parent.mkdir(parents=True, exist_ok=True)
-        joblib.dump(pipeline, tmp)
-        mlflow.log_artifact(str(tmp), artifact_path)
-        tmp.unlink(missing_ok=True)
+        print(f"[warn] skops log_model не сработал: {exc}; пробую pickle", flush=True)
+        try:
+            mlflow.sklearn.log_model(
+                pipeline, name=artifact_path, serialization_format="pickle"
+            )
+        except Exception as exc2:  # noqa: BLE001
+            print(f"[warn] pickle log_model не сработал: {exc2}; сохраняю joblib", flush=True)
+            tmp = PROJECT_ROOT / "models" / "_tmp_model.joblib"
+            tmp.parent.mkdir(parents=True, exist_ok=True)
+            joblib.dump(pipeline, tmp)
+            mlflow.log_artifact(str(tmp), artifact_path)
+            tmp.unlink(missing_ok=True)
 
 
 # ---------------------------------------------------------------------------
@@ -393,9 +403,6 @@ def train_hgb(
         log_model_safe(
             pipe,
             "model",
-            trusted_types=[
-                "sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor",
-            ],
         )
         run_id = run.info.run_id
 
