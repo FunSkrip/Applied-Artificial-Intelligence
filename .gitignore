@@ -17,10 +17,8 @@ mlflow.db
 !/models/baseline.joblib
 !/models/baseline_meta.json
 
-# блокноты: в репозитории только ЛР4-5
-/notebooks/*
-!/notebooks/04_mlflow.ipynb
-!/notebooks/05_ci.ipynb
+# блокноты — сдаются отдельно (Colab), в git не входят
+/notebooks/
 
 # отчёты: в репозитории только ЛР4-6
 /reports/*
