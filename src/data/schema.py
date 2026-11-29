@@ -1,4 +1,5 @@
 """Общие константы и схемы датасета NYC Yellow Taxi (2019-01)."""
+
 from __future__ import annotations
 
 # Исходные колонки набора yellow_tripdata_2019-01 (TLC)

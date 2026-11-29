@@ -1,0 +1,12 @@
+# Не тащим в контекст сборки тяжёлое/лишнее
+.venv
+data
+mlruns
+notebooks
+reports
+tests
+__pycache__
+.git
+.gitignore
+docs
+*.ipynb

@@ -3,9 +3,10 @@
 Правила повторяют очистку из ЛР3 (src/prepare.py) и контракт Great
 Expectations из ЛР2: после очистки все правила должны выполняться.
 """
+
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 import pandas as pd
 
