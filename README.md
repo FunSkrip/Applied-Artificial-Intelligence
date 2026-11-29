@@ -23,7 +23,6 @@ long_trip = (trip_duration_min >= threshold)   # 90-й перцентиль, ≈
 | `src/data/`, `src/features/`, `src/quality/` | пайплайн: загрузка, очистка, фичи, data-контракт |
 | `src/training/` | обучение baseline + HistGradientBoosting, MLflow |
 | `tests/` | 30 тестов: очистка, фичи, GX-контракт, API, UI |
-| `reports/` | отчёты ЛР4–6, графики и скриншоты |
 | `.github/workflows/ci.yml` | CI: lint + tests + docker (сборка и smoke-test образа) |
 
 ## Быстрый старт: ЛР6 (Docker)
