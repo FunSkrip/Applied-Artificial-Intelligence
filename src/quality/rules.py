@@ -1,7 +1,7 @@
-"""Декларативные правила качества данных (перенос выводов EDA в код).
+"""Декларативные правила качества данных.
 
-Правила соответствуют контракту из ЛР2: логически некорректные строки
-удаляются, после очистки контракт должен проходить полностью.
+Правила повторяют очистку из ЛР3 (src/prepare.py) и контракт Great
+Expectations из ЛР2: после очистки все правила должны выполняться.
 """
 from __future__ import annotations
 
@@ -10,42 +10,44 @@ from typing import Callable
 import pandas as pd
 
 
-def rule_passenger_count_positive(df: pd.DataFrame) -> pd.Series:
-    return df["passenger_count"] >= 1
-
-
-def rule_trip_distance_positive(df: pd.DataFrame) -> pd.Series:
-    return df["trip_distance"] > 0
+def rule_datetime_order(df: pd.DataFrame) -> pd.Series:
+    """dropoff строго позже pickup."""
+    return df["tpep_dropoff_datetime"] > df["tpep_pickup_datetime"]
 
 
 def rule_duration_positive(df: pd.DataFrame) -> pd.Series:
-    return df["trip_duration_minutes"] > 0
+    return df["trip_duration_min"] > 0
 
 
 def rule_duration_max(df: pd.DataFrame) -> pd.Series:
-    return df["trip_duration_minutes"] <= 1440
+    """Длительность не более 720 минут (12 часов)."""
+    return df["trip_duration_min"] <= 720
 
 
-def rule_fare_non_negative(df: pd.DataFrame) -> pd.Series:
-    return df["fare_amount"] >= 0
+def rule_passenger_in_range(df: pd.DataFrame) -> pd.Series:
+    return df["passenger_count"].between(1, 6)
 
 
-def rule_total_non_negative(df: pd.DataFrame) -> pd.Series:
-    return df["total_amount"] >= 0
+def rule_distance_positive(df: pd.DataFrame) -> pd.Series:
+    return df["trip_distance"] > 0
 
 
-def rule_datetimes_valid(df: pd.DataFrame) -> pd.Series:
-    return df["tpep_pickup_datetime"].notna() & df["tpep_dropoff_datetime"].notna()
+def rule_fare_positive(df: pd.DataFrame) -> pd.Series:
+    return df["fare_amount"] > 0
+
+
+def rule_total_positive(df: pd.DataFrame) -> pd.Series:
+    return df["total_amount"] > 0
 
 
 QUALITY_RULES: dict[str, Callable[[pd.DataFrame], pd.Series]] = {
-    "passenger_count >= 1": rule_passenger_count_positive,
-    "trip_distance > 0": rule_trip_distance_positive,
-    "trip_duration_minutes > 0": rule_duration_positive,
-    "trip_duration_minutes <= 1440": rule_duration_max,
-    "fare_amount >= 0": rule_fare_non_negative,
-    "total_amount >= 0": rule_total_non_negative,
-    "datetimes present": rule_datetimes_valid,
+    "dropoff > pickup": rule_datetime_order,
+    "trip_duration_min > 0": rule_duration_positive,
+    "trip_duration_min <= 720": rule_duration_max,
+    "passenger_count in [1, 6]": rule_passenger_in_range,
+    "trip_distance > 0": rule_distance_positive,
+    "fare_amount > 0": rule_fare_positive,
+    "total_amount > 0": rule_total_positive,
 }
 
 

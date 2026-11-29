@@ -1,10 +1,15 @@
 data:
-  raw_path: data/raw/yellow_tripdata_2016-03.parquet
-  processed_path: data/processed/trips_clean.parquet
+  raw_path: data/raw/yellow_tripdata_2019-01.parquet
+  processed_path: data/processed/taxi_clean.parquet
+  meta_path: data/processed/meta.json
   features_dir: data/features
 
-target:
-  threshold: 10.5
+# Параметры очистки — как в ЛР3 (src/prepare.py)
+cleaning:
+  max_duration_minutes: 720
+  min_passenger_count: 1
+  max_passenger_count: 6
+  long_trip_quantile: 0.90
 
 split:
   valid_frac: 0.15

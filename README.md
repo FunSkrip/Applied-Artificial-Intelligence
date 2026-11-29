@@ -1,9 +1,9 @@
 # Applied-Artificial-Intelligence — ЛР4–6
 
-NYC Yellow Taxi (2016-03), задача бинарной классификации «длительная поездка»:
+NYC Yellow Taxi (2019-01), задача бинарной классификации «длительная поездка»:
 
 ```
-long_trip = (trip_distance >= 10.5 миль)   # 95-й процентиль, дисбаланс ~19:1
+long_trip = (trip_duration_min >= threshold)   # 90-й перцентиль, ≈25.65 мин, дисбаланс ~9:1
 ```
 
 ## Структура
@@ -19,8 +19,8 @@ long_trip = (trip_distance >= 10.5 миль)   # 95-й процентиль, д�
 
 ## Данные
 
-`data/raw/yellow_tripdata_2016-03.parquet` (170 МБ, 12 210 952 строки)
-источник: https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2016-03.parquet
+`data/raw/yellow_tripdata_2019-01.parquet` (~110 МБ, ~7.7 млн строк)
+источник: https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2019-01.parquet
 
 ## Как запускать
 
