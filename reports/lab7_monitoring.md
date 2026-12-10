@@ -177,7 +177,7 @@ Alertmanager: `group_by: [alertname]`, `group_wait: 10s`, `group_interval: 30s`,
 
 Качество и CT: ROC-AUC/F1, запуски CT по результатам, время последнего запуска/успеха, 1000 labeled rows и таблица firing alerts (на момент снимка пуста).
 
-HTML-отчёты Evidently: [data drift](lab7_evidently_data_drift.html) — 5/10 колонок, share 0.5; [baseline](lab7_evidently_baseline.html) — 3/10, share 0.3 (снят позже, после восстановления модели; baseline-снимок до сдвига — 2/10, share 0.2 в `lab8_data_drift.json`). Свежий отчёт monitor также сохраняется в `reports/drift/latest.html` и `reports/drift/<timestamp>.html`; JSON — `reports/drift/latest.json`.
+HTML-отчёты Evidently лежат локально (в git не входят из-за размера): `reports/lab7_evidently_data_drift.html` — 5/10 колонок, share 0.5; `reports/lab7_evidently_baseline.html` — 3/10, share 0.3 (снят позже, после восстановления модели; baseline-снимок до сдвига — 2/10, share 0.2 в `lab8_data_drift.json`). Свежий отчёт monitor также сохраняется в `reports/drift/latest.html` и `reports/drift/<timestamp>.html`; JSON — `reports/drift/latest.json`.
 
 ---
 
