@@ -148,7 +148,7 @@ ROC-AUC **0.9297**, PR-AUC 0.7137, F1 0.6171,
 ## Тесты и линт (ЛР5)
 
 ```powershell
-.venv\Scripts\python -m pytest -q      # 30 passed
+.venv\Scripts\python -m pytest -q      # 119 passed (ЛР5–8)
 .venv\Scripts\python -m ruff check .
 .venv\Scripts\python -m ruff format --check .
 ```
