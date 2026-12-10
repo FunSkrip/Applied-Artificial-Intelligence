@@ -24,12 +24,16 @@ jobs:
           python-version: "3.10"
           cache: pip
       - run: pip install -r requirements-ci.txt
+      - name: Smoke-import новых сервисов (ЛР7–8)
+        run: python -c "import app.main, app.logging_store, app.metrics, src.monitoring.service, src.monitoring.drift, src.ct.service, src.training.train"
       - run: pytest -q
 
   docker:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate compose config
+        run: docker compose config --quiet
       - name: Build image
         run: docker build -t nyc-taxi-api:ci .
       - name: Run container and smoke-test
