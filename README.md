@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/FunSkrip/Applied-Artificial-Intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/FunSkrip/Applied-Artificial-Intelligence/actions/workflows/ci.yml)
 
+**Навигация по лабораторным:** [LABS.md](LABS.md) — отчёты, код и теги ЛР5–8.
+
 NYC Yellow Taxi (2019-01), задача бинарной классификации «длительная поездка»:
 
 ```
