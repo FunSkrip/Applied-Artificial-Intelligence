@@ -11,3 +11,6 @@ ruff>=0.4
 fastapi>=0.110
 httpx>=0.27
 pydantic>=2.6
+evidently==0.7.23
+prometheus-client>=0.20,<1.0
+requests>=2.31

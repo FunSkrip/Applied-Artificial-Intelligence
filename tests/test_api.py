@@ -4,22 +4,27 @@
 (50 синтетических строк) той же структуры, что и боевой
 (ColumnTransformer(OrdinalEncoder) + HistGradientBoostingClassifier),
 сохраняется во временный каталог, а пути подставляются через переменные
-окружения MODEL_PATH / META_PATH.
+окружения MODEL_PATH / META_PATH / PREDICTION_DB_PATH / ADMIN_TOKEN.
 
 Кейсы:
 - GET /health -> 200, status=ok, model_loaded=True;
 - GET /model-info -> 200, threshold и признаки совпадают с метаданными;
-- POST /predict валидный -> 200, 0 <= probability <= 1, long_trip in {0, 1};
+- POST /predict валидный -> 200, request_id (uuid4) присутствует и уникален;
 - passenger_count=0 -> 422;
 - PULocationID=0 -> 422;
 - RatecodeID=9 -> 422;
-- пропущенное поле -> 422.
+- пропущенное поле -> 422;
+- POST /feedback -> 200, повторный upsert, 404 и 422;
+- POST /admin/reload -> 401 без/с неверным токеном, 200 с верным;
+- GET /metrics -> имена метрик из контракта и model_info.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import sys
+import uuid
 from pathlib import Path
 
 # Корень проекта в sys.path, чтобы импортировать src и app без установки пакета
@@ -40,6 +45,7 @@ from sklearn.preprocessing import OrdinalEncoder
 from src.data.schema import CATEGORICAL_FEATURES, FEATURE_COLUMNS
 
 THRESHOLD = 0.5
+ADMIN_TOKEN = "test-admin-token"
 
 
 def _synthetic_frame(n_rows: int = 50) -> pd.DataFrame:
@@ -94,7 +100,7 @@ def _dummy_pipeline(x: pd.DataFrame, y: pd.Series) -> Pipeline:
 
 @pytest.fixture()
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    """TestClient с dummy-моделью из временного каталога."""
+    """TestClient с dummy-моделью и SQLite во временном каталоге."""
     x, y = _synthetic_frame(n_rows=50)
     pipeline = _dummy_pipeline(x, y)
 
@@ -116,6 +122,8 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
     monkeypatch.setenv("MODEL_PATH", str(model_path))
     monkeypatch.setenv("META_PATH", str(meta_path))
+    monkeypatch.setenv("PREDICTION_DB_PATH", str(tmp_path / "inference.db"))
+    monkeypatch.setenv("ADMIN_TOKEN", ADMIN_TOKEN)
 
     from app.main import app
 
@@ -134,6 +142,13 @@ def _valid_payload() -> dict:
         "RatecodeID": 1,
         "store_and_fwd_flag": "N",
     }
+
+
+def _predict_request_id(client: TestClient) -> str:
+    """Делает валидный прогноз и возвращает его request_id."""
+    response = client.post("/predict", json=_valid_payload())
+    assert response.status_code == 200
+    return response.json()["request_id"]
 
 
 def test_health(client: TestClient) -> None:
@@ -167,6 +182,111 @@ def test_predict_valid(client: TestClient) -> None:
     assert body["threshold"] == THRESHOLD
     assert body["model_name"] == "dummy_test_hgb"
     assert body["model_version"] == "test-0"
+    # request_id — валидный uuid4
+    assert uuid.UUID(body["request_id"]).version == 4
+
+
+def test_predict_request_ids_are_unique(client: TestClient) -> None:
+    """Каждый вызов /predict получает новый request_id."""
+    first = _predict_request_id(client)
+    second = _predict_request_id(client)
+    assert first != second
+
+
+def test_feedback_upsert(client: TestClient) -> None:
+    """Feedback сохраняется и повторно обновляет ту же запись."""
+    request_id = _predict_request_id(client)
+
+    response = client.post(
+        "/feedback",
+        json={"request_id": request_id, "long_trip": 1, "trip_duration_min": 12.3},
+    )
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "request_id": request_id}
+
+    response = client.post(
+        "/feedback",
+        json={"request_id": request_id, "long_trip": 0},
+    )
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "request_id": request_id}
+
+
+def test_feedback_unknown_request_id(client: TestClient) -> None:
+    """Feedback для неизвестного request_id -> 404."""
+    response = client.post(
+        "/feedback",
+        json={"request_id": str(uuid.uuid4()), "long_trip": 1},
+    )
+    assert response.status_code == 404
+
+
+def test_feedback_invalid_long_trip(client: TestClient) -> None:
+    """long_trip=2 не проходит валидацию -> 422."""
+    request_id = _predict_request_id(client)
+    response = client.post(
+        "/feedback",
+        json={"request_id": request_id, "long_trip": 2},
+    )
+    assert response.status_code == 422
+
+
+def test_admin_reload_unauthorized(client: TestClient) -> None:
+    """Без заголовка или с неверным токеном /admin/reload -> 401."""
+    assert client.post("/admin/reload").status_code == 401
+    response = client.post(
+        "/admin/reload",
+        headers={"X-Admin-Token": "wrong-token"},
+    )
+    assert response.status_code == 401
+
+
+def test_admin_reload_ok(client: TestClient) -> None:
+    """С верным X-Admin-Token модель перечитывается -> 200 и версия."""
+    response = client.post(
+        "/admin/reload",
+        headers={"X-Admin-Token": ADMIN_TOKEN},
+    )
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "model_version": "test-0"}
+
+
+def test_admin_reload_updates_model_version(client: TestClient) -> None:
+    """После изменения метаданных reload подхватывает новую версию."""
+    meta_path = Path(os.environ["META_PATH"])
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta["model_version"] = "test-1"
+    meta_path.write_text(json.dumps(meta), encoding="utf-8")
+
+    response = client.post(
+        "/admin/reload",
+        headers={"X-Admin-Token": ADMIN_TOKEN},
+    )
+    assert response.status_code == 200
+    assert response.json()["model_version"] == "test-1"
+    assert client.get("/model-info").json()["model_version"] == "test-1"
+
+
+def test_metrics_exposition(client: TestClient) -> None:
+    """GET /metrics отдаёт Prometheus text с метриками контракта."""
+    client.post("/predict", json=_valid_payload())
+    client.get("/health")
+
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert "text/plain" in response.headers["content-type"]
+    body = response.text
+    for metric_name in (
+        "nyc_taxi_requests_total",
+        "nyc_taxi_request_duration_seconds",
+        "nyc_taxi_predictions_total",
+        "nyc_taxi_prediction_probability",
+        "nyc_taxi_model_info",
+    ):
+        assert metric_name in body
+    assert 'model_name="dummy_test_hgb"' in body
+    assert 'model_version="test-0"' in body
+    assert 'path="/predict"' in body
 
 
 @pytest.mark.parametrize(

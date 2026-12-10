@@ -39,11 +39,41 @@ class TripRequest(BaseModel):
 class PredictResponse(BaseModel):
     """Результат предсказания: будет ли поездка длительной."""
 
+    request_id: str = Field(description="Идентификатор запроса (uuid4) для отправки feedback")
     long_trip: int = Field(description="Класс: 1 — длительная (>= threshold), 0 — обычная")
     probability: float = Field(ge=0.0, le=1.0, description="Вероятность класса long_trip=1")
     threshold: float = Field(description="Порог длительности (минуты), по которому обучена модель")
     model_name: str = Field(description="Имя модели (из метаданных)")
     model_version: str = Field(description="Версия модели (из метаданных)")
+
+
+class FeedbackRequest(BaseModel):
+    """Фактический исход поездки для мониторинга и дообучения."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    request_id: str = Field(description="Идентификатор предсказания (request_id из /predict)")
+    long_trip: Literal[0, 1] = Field(description="Фактический класс: 1 — длительная, 0 — обычная")
+    trip_duration_min: float | None = Field(
+        default=None,
+        ge=0,
+        le=1440,
+        description="Фактическая длительность поездки (минуты), опционально",
+    )
+
+
+class FeedbackResponse(BaseModel):
+    """Результат приёма feedback."""
+
+    status: str = Field(description="Статус: ok")
+    request_id: str = Field(description="Идентификатор предсказания")
+
+
+class ReloadResponse(BaseModel):
+    """Результат перечитывания модели с диска."""
+
+    status: str = Field(description="Статус: ok")
+    model_version: str = Field(description="Версия модели после перезагрузки")
 
 
 class HealthResponse(BaseModel):

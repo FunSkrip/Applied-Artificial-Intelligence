@@ -99,6 +99,8 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
     monkeypatch.setenv("MODEL_PATH", str(model_path))
     monkeypatch.setenv("META_PATH", str(meta_path))
+    monkeypatch.setenv("PREDICTION_DB_PATH", str(tmp_path / "inference.db"))
+    monkeypatch.setenv("ADMIN_TOKEN", "test-admin-token")
 
     from app.main import app
 

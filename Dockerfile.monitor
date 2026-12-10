@@ -1,0 +1,19 @@
+# Образ monitor: Evidently drift + Prometheus exporter (порт 8001)
+FROM python:3.10-slim
+
+# libgomp1 — рантайм OpenMP для scikit-learn/Evidently
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Сначала зависимости — кэш слоёв переиспользуется при изменении кода
+COPY requirements-monitoring.txt .
+RUN pip install --no-cache-dir -r requirements-monitoring.txt
+
+COPY src src
+COPY app app
+
+EXPOSE 8001
+
+CMD ["uvicorn", "src.monitoring.service:app", "--host", "0.0.0.0", "--port", "8001"]

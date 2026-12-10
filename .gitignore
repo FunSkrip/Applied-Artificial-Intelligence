@@ -5,6 +5,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .ipynb_checkpoints/
+.env
 
 # данные и артефакты трекинга — в git не попадают
 /data/
@@ -26,6 +27,15 @@ mlflow.db
 !/reports/lab6_api.md
 !/reports/lab6_ui.png
 !/reports/lab6_ui_result.png
+!/reports/lab7_monitoring.md
+!/reports/lab8_drift_ct.md
+!/reports/lab7_*.png
+!/reports/lab7_*.jpeg
+!/reports/lab8_*.png
+!/reports/lab8_*.jpeg
+!/reports/lab8_*.json
+/reports/drift/
+/reports/ct/
 
 /docs/
 /submission/

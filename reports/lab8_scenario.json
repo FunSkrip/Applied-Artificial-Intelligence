@@ -1,0 +1,415 @@
+{
+  "scenario": "data_drift",
+  "started_at": "2026-12-10T13:39:33.180097+00:00",
+  "finished_at": "2026-12-10T13:40:45.451159+00:00",
+  "status": "completed",
+  "n": 1500,
+  "seed": 42,
+  "urls": {
+    "base": "http://localhost:8000",
+    "prometheus": "http://localhost:9090",
+    "monitor": "http://localhost:8001",
+    "ct": "http://localhost:8002"
+  },
+  "baseline": {
+    "captured_at": "2026-12-10T13:39:33.452734+00:00",
+    "model_info": {
+      "model_name": "production",
+      "model_version": "0bb3f372b4594d78aeaa2157c626c01d",
+      "threshold": 25.2,
+      "decision_threshold": 0.5,
+      "features": [
+        "pickup_hour",
+        "pickup_dayofweek",
+        "is_weekend",
+        "passenger_count",
+        "VendorID",
+        "RatecodeID",
+        "store_and_fwd_flag",
+        "PULocationID",
+        "DOLocationID"
+      ],
+      "categorical_features": [
+        "VendorID",
+        "RatecodeID",
+        "store_and_fwd_flag",
+        "PULocationID",
+        "DOLocationID"
+      ]
+    },
+    "monitor_status": {
+      "timestamp": "2026-12-10T13:39:14.109038+00:00",
+      "trigger": "scheduled",
+      "status": "success",
+      "reason": null,
+      "window_rows": 1000,
+      "min_rows": 300,
+      "labeled_rows": 1000,
+      "drift_share": 0.2,
+      "dataset_drift": 0,
+      "drifted_count": 2,
+      "feature_scores": {
+        "pickup_hour": 0.03214608406148502,
+        "pickup_dayofweek": 0.0389013669702093,
+        "is_weekend": 0.05625645906492992,
+        "passenger_count": 0.023007260793919793,
+        "VendorID": 0.05968984811402137,
+        "RatecodeID": 0.03249527790794749,
+        "store_and_fwd_flag": 0.0018931627222583541,
+        "PULocationID": 0.15879771304165685,
+        "DOLocationID": 0.17430699540027983
+      },
+      "feature_drifted": {
+        "pickup_hour": 0,
+        "pickup_dayofweek": 0,
+        "is_weekend": 0,
+        "passenger_count": 0,
+        "VendorID": 0,
+        "RatecodeID": 0,
+        "store_and_fwd_flag": 0,
+        "PULocationID": 1,
+        "DOLocationID": 1
+      },
+      "prediction_drift": 0.02953817674262098,
+      "quality_available": 1,
+      "model_roc_auc": 0.9313269210880133,
+      "model_f1": 0.6642335766423357,
+      "model_pr_auc": 0.7304763262428,
+      "model_accuracy": 0.908,
+      "artifacts": {
+        "json": "reports/drift/latest.json",
+        "json_timestamped": "reports/drift/20261210T133915356653Z.json",
+        "html": "reports/drift/latest.html",
+        "html_timestamped": "reports/drift/20261210T133915356653Z.html"
+      },
+      "duration_seconds": 1.245
+    },
+    "ct_status": {
+      "timestamp": null,
+      "trigger": null,
+      "status": "idle",
+      "reason": null,
+      "metrics": {
+        "candidate": {},
+        "production": {}
+      },
+      "versions": {
+        "candidate": null,
+        "production": null
+      }
+    },
+    "prometheus": {
+      "nyc_taxi_drift_share": 0.2,
+      "nyc_taxi_dataset_drift": 0.0,
+      "nyc_taxi_prediction_drift": 0.02953817674262098,
+      "nyc_taxi_model_roc_auc": 0.9313269210880133,
+      "nyc_taxi_model_f1": 0.6642335766423357,
+      "nyc_taxi_quality_available": 1.0
+    },
+    "prometheus_alerts": []
+  },
+  "after": {
+    "captured_at": "2026-12-10T13:40:45.410239+00:00",
+    "model_info": {
+      "model_name": "production",
+      "model_version": "0bb3f372b4594d78aeaa2157c626c01d",
+      "threshold": 25.2,
+      "decision_threshold": 0.5,
+      "features": [
+        "pickup_hour",
+        "pickup_dayofweek",
+        "is_weekend",
+        "passenger_count",
+        "VendorID",
+        "RatecodeID",
+        "store_and_fwd_flag",
+        "PULocationID",
+        "DOLocationID"
+      ],
+      "categorical_features": [
+        "VendorID",
+        "RatecodeID",
+        "store_and_fwd_flag",
+        "PULocationID",
+        "DOLocationID"
+      ]
+    },
+    "monitor_status": {
+      "timestamp": "2026-12-10T13:40:33.299722+00:00",
+      "trigger": "scheduled",
+      "status": "success",
+      "reason": null,
+      "window_rows": 1000,
+      "min_rows": 300,
+      "labeled_rows": 1000,
+      "drift_share": 0.5,
+      "dataset_drift": 1,
+      "drifted_count": 5,
+      "feature_scores": {
+        "pickup_hour": 0.3998138901523463,
+        "pickup_dayofweek": 0.0389013669702093,
+        "is_weekend": 0.05625645906492992,
+        "passenger_count": 0.3805425542010366,
+        "VendorID": 0.05968984811402137,
+        "RatecodeID": 0.03249527790794749,
+        "store_and_fwd_flag": 0.0018931627222583541,
+        "PULocationID": 0.8011720652991555,
+        "DOLocationID": 0.7930859819823046
+      },
+      "feature_drifted": {
+        "pickup_hour": 1,
+        "pickup_dayofweek": 0,
+        "is_weekend": 0,
+        "passenger_count": 1,
+        "VendorID": 0,
+        "RatecodeID": 0,
+        "store_and_fwd_flag": 0,
+        "PULocationID": 1,
+        "DOLocationID": 1
+      },
+      "prediction_drift": 2.111341775551936,
+      "quality_available": 1,
+      "model_roc_auc": 0.5258323226055154,
+      "model_f1": 0.215878679750223,
+      "model_pr_auc": 0.2958729783792369,
+      "model_accuracy": 0.121,
+      "artifacts": {
+        "json": "reports/drift/latest.json",
+        "json_timestamped": "reports/drift/20261210T134034668247Z.json",
+        "html": "reports/drift/latest.html",
+        "html_timestamped": "reports/drift/20261210T134034668247Z.html"
+      },
+      "duration_seconds": 1.366
+    },
+    "ct_status": {
+      "timestamp": "2026-12-10T13:40:46.025921+00:00",
+      "trigger": "DatasetDriftDetected",
+      "status": "rejected",
+      "decision": "rejected",
+      "reason": "candidate roc_auc 0.6479 < 0.80",
+      "metrics": {
+        "candidate": {
+          "roc_auc": 0.6479133186018482,
+          "pr_auc": 0.3352844504700903,
+          "f1": 0.24342105263157895,
+          "precision": 0.16228070175438597,
+          "recall": 0.4868421052631579,
+          "accuracy": 0.6166666666666667
+        },
+        "production": {
+          "roc_auc": 0.5086003415026115,
+          "pr_auc": 0.28815194236209496,
+          "f1": 0.22485207100591717,
+          "precision": 0.12666666666666668,
+          "recall": 1.0,
+          "accuracy": 0.12666666666666668
+        }
+      },
+      "versions": {
+        "candidate": null,
+        "production": "0bb3f372b4594d78aeaa2157c626c01d"
+      },
+      "rows": {
+        "window": 3000,
+        "train": 2400,
+        "valid": 600
+      }
+    },
+    "prometheus": {
+      "nyc_taxi_drift_share": 0.5,
+      "nyc_taxi_dataset_drift": 1.0,
+      "nyc_taxi_prediction_drift": 2.111341775551936,
+      "nyc_taxi_model_roc_auc": 0.5258323226055154,
+      "nyc_taxi_model_f1": 0.215878679750223,
+      "nyc_taxi_quality_available": 1.0
+    },
+    "prometheus_alerts": [
+      {
+        "name": "DatasetDriftDetected",
+        "state": "firing",
+        "activeAt": "2026-12-10T13:39:59.900332834Z",
+        "severity": "warning",
+        "value": "1e+00"
+      },
+      {
+        "name": "HighDriftShare",
+        "state": "firing",
+        "activeAt": "2026-12-10T13:39:59.900332834Z",
+        "severity": "critical",
+        "value": "5e-01"
+      },
+      {
+        "name": "PredictionDriftDetected",
+        "state": "firing",
+        "activeAt": "2026-12-10T13:39:59.900332834Z",
+        "severity": "warning",
+        "value": "2.111341775551936e+00"
+      },
+      {
+        "name": "ModelQualityDrop",
+        "state": "pending",
+        "activeAt": "2026-12-10T13:40:29.900332834Z",
+        "severity": "critical",
+        "value": "1e+00"
+      }
+    ]
+  },
+  "alerts": [
+    {
+      "name": "DatasetDriftDetected",
+      "state": "pending",
+      "activeAt": "2026-12-10T13:39:59.900332834Z",
+      "severity": "warning",
+      "value": "1e+00"
+    },
+    {
+      "name": "HighDriftShare",
+      "state": "pending",
+      "activeAt": "2026-12-10T13:39:59.900332834Z",
+      "severity": "critical",
+      "value": "5e-01"
+    },
+    {
+      "name": "PredictionDriftDetected",
+      "state": "pending",
+      "activeAt": "2026-12-10T13:39:59.900332834Z",
+      "severity": "warning",
+      "value": "2.0957923135319096e+00"
+    },
+    {
+      "name": "DatasetDriftDetected",
+      "state": "firing",
+      "activeAt": "2026-12-10T13:39:59.900332834Z",
+      "severity": "warning",
+      "value": "1e+00"
+    },
+    {
+      "name": "HighDriftShare",
+      "state": "firing",
+      "activeAt": "2026-12-10T13:39:59.900332834Z",
+      "severity": "critical",
+      "value": "5e-01"
+    },
+    {
+      "name": "PredictionDriftDetected",
+      "state": "firing",
+      "activeAt": "2026-12-10T13:39:59.900332834Z",
+      "severity": "warning",
+      "value": "2.111341775551936e+00"
+    },
+    {
+      "name": "ModelQualityDrop",
+      "state": "pending",
+      "activeAt": "2026-12-10T13:40:29.900332834Z",
+      "severity": "critical",
+      "value": "1e+00"
+    }
+  ],
+  "ct_runs": [
+    {
+      "timestamp": "2026-12-10T13:40:46.025921+00:00",
+      "trigger": "DatasetDriftDetected",
+      "status": "rejected",
+      "decision": "rejected",
+      "reason": "candidate roc_auc 0.6479 < 0.80",
+      "metrics": {
+        "candidate": {
+          "roc_auc": 0.6479133186018482,
+          "pr_auc": 0.3352844504700903,
+          "f1": 0.24342105263157895,
+          "precision": 0.16228070175438597,
+          "recall": 0.4868421052631579,
+          "accuracy": 0.6166666666666667
+        },
+        "production": {
+          "roc_auc": 0.5086003415026115,
+          "pr_auc": 0.28815194236209496,
+          "f1": 0.22485207100591717,
+          "precision": 0.12666666666666668,
+          "recall": 1.0,
+          "accuracy": 0.12666666666666668
+        }
+      },
+      "versions": {
+        "candidate": null,
+        "production": "0bb3f372b4594d78aeaa2157c626c01d"
+      },
+      "rows": {
+        "window": 3000,
+        "train": 2400,
+        "valid": 600
+      },
+      "promotion": null
+    }
+  ],
+  "model_versions": {
+    "before": "0bb3f372b4594d78aeaa2157c626c01d",
+    "after": "0bb3f372b4594d78aeaa2157c626c01d"
+  },
+  "monitor_status": {
+    "timestamp": "2026-12-10T13:40:33.299722+00:00",
+    "trigger": "scheduled",
+    "status": "success",
+    "reason": null,
+    "window_rows": 1000,
+    "min_rows": 300,
+    "labeled_rows": 1000,
+    "drift_share": 0.5,
+    "dataset_drift": 1,
+    "drifted_count": 5,
+    "feature_scores": {
+      "pickup_hour": 0.3998138901523463,
+      "pickup_dayofweek": 0.0389013669702093,
+      "is_weekend": 0.05625645906492992,
+      "passenger_count": 0.3805425542010366,
+      "VendorID": 0.05968984811402137,
+      "RatecodeID": 0.03249527790794749,
+      "store_and_fwd_flag": 0.0018931627222583541,
+      "PULocationID": 0.8011720652991555,
+      "DOLocationID": 0.7930859819823046
+    },
+    "feature_drifted": {
+      "pickup_hour": 1,
+      "pickup_dayofweek": 0,
+      "is_weekend": 0,
+      "passenger_count": 1,
+      "VendorID": 0,
+      "RatecodeID": 0,
+      "store_and_fwd_flag": 0,
+      "PULocationID": 1,
+      "DOLocationID": 1
+    },
+    "prediction_drift": 2.111341775551936,
+    "quality_available": 1,
+    "model_roc_auc": 0.5258323226055154,
+    "model_f1": 0.215878679750223,
+    "model_pr_auc": 0.2958729783792369,
+    "model_accuracy": 0.121,
+    "artifacts": {
+      "json": "reports/drift/latest.json",
+      "json_timestamped": "reports/drift/20261210T134034668247Z.json",
+      "html": "reports/drift/latest.html",
+      "html_timestamped": "reports/drift/20261210T134034668247Z.html"
+    },
+    "duration_seconds": 1.366
+  },
+  "monitor_summary": {
+    "drift_share": 0.5,
+    "dataset_drift": 1,
+    "labeled_rows": 1000,
+    "window_rows": 1000
+  },
+  "predictions": {
+    "sent": 1500,
+    "failed": 0,
+    "predicted_positive": 1500,
+    "mean_probability": 0.79147
+  },
+  "feedback": {
+    "sent": 1500,
+    "failed": 0,
+    "label_positive": 167
+  },
+  "errors": [],
+  "features_path": "D:\\OpenMusGG\\data\\features\\valid.parquet"
+}

@@ -1,3 +1,10 @@
+# Лабораторный стенд ЛР7–8: API + monitor + CT + Prometheus + Alertmanager + Grafana.
+#
+# Значения по умолчанию совпадают с .env.example. Если рядом лежит .env,
+# docker compose автоматически подхватит его для подстановки ${VAR:-default}.
+# Каталоги ./models, ./data, ./reports монтируются как общие volumes, чтобы
+# API, monitor и CT видели одну SQLite, модели и отчёты.
+
 services:
   api:
     build: .
@@ -5,6 +12,20 @@ services:
     container_name: nyc-taxi-api
     ports:
       - "8000:8000"
+    environment:
+      MODEL_PATH: ${MODEL_PATH:-/app/models/production.joblib}
+      META_PATH: ${META_PATH:-/app/models/production_meta.json}
+      PREDICTION_DB_PATH: ${PREDICTION_DB_PATH:-/app/data/monitoring/inference.db}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-dev-admin-token}
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+      - ./reports:/app/reports
+    # init_models создаёт production.* из baseline, если их ещё нет
+    command:
+      - sh
+      - -c
+      - python -m app.init_models && uvicorn app.main:app --host 0.0.0.0 --port 8000
     healthcheck:
       test:
         [
@@ -18,3 +39,191 @@ services:
       retries: 3
       start_period: 10s
     restart: unless-stopped
+
+  monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile.monitor
+    image: nyc-taxi-monitor:1.0
+    container_name: nyc-taxi-monitor
+    ports:
+      - "8001:8001"
+    environment:
+      REFERENCE_PATH: ${REFERENCE_PATH:-/app/data/monitoring/reference.parquet}
+      REFERENCE_FEATURES_PATH: ${REFERENCE_FEATURES_PATH:-/app/data/features/valid.parquet}
+      PREDICTION_DB_PATH: ${PREDICTION_DB_PATH:-/app/data/monitoring/inference.db}
+      MONITOR_INTERVAL_SECONDS: ${MONITOR_INTERVAL_SECONDS:-15}
+      MONITOR_WINDOW_ROWS: ${MONITOR_WINDOW_ROWS:-1000}
+      MONITOR_MIN_ROWS: ${MONITOR_MIN_ROWS:-300}
+      DRIFT_SHARE_THRESHOLD: ${DRIFT_SHARE_THRESHOLD:-0.4}
+      QUALITY_MIN_ROWS: ${QUALITY_MIN_ROWS:-200}
+      MODEL_PATH: ${MODEL_PATH:-/app/models/production.joblib}
+      META_PATH: ${META_PATH:-/app/models/production_meta.json}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-dev-admin-token}
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./reports:/app/reports
+    command:
+      - uvicorn
+      - src.monitoring.service:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8001"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      # production.* создаётся API-контейнером (app.init_models) до старта uvicorn
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ct:
+    build:
+      context: .
+      dockerfile: Dockerfile.ct
+    image: nyc-taxi-ct:1.0
+    container_name: nyc-taxi-ct
+    ports:
+      - "8002:8002"
+    environment:
+      CT_WINDOW_ROWS: ${CT_WINDOW_ROWS:-5000}
+      CT_MIN_ROWS: ${CT_MIN_ROWS:-800}
+      CT_COOLDOWN_SECONDS: ${CT_COOLDOWN_SECONDS:-600}
+      PREDICTION_DB_PATH: ${PREDICTION_DB_PATH:-/app/data/monitoring/inference.db}
+      MODEL_PATH: ${MODEL_PATH:-/app/models/production.joblib}
+      META_PATH: ${META_PATH:-/app/models/production_meta.json}
+      API_URL: ${API_URL:-http://api:8000}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-dev-admin-token}
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+      - ./reports:/app/reports
+    command:
+      - uvicorn
+      - src.ct.service:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8002"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: nyc-taxi-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --web.enable-lifecycle
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -q -O- http://127.0.0.1:9090/-/healthy >/dev/null 2>&1 || exit 1",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    depends_on:
+      api:
+        condition: service_started
+      monitor:
+        condition: service_started
+      ct:
+        condition: service_started
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: nyc-taxi-alertmanager
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./deploy/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager_data:/alertmanager
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+      - --web.listen-address=:9093
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -q -O- http://127.0.0.1:9093/-/healthy >/dev/null 2>&1 || exit 1",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: nyc-taxi-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      # дашборд использует refresh=5s
+      GF_DASHBOARDS_MIN_REFRESH_INTERVAL: 5s
+    volumes:
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -q -O- http://127.0.0.1:3000/api/health >/dev/null 2>&1 || exit 1",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  prometheus_data:
+  alertmanager_data:
+  grafana_data:

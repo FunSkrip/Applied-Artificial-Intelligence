@@ -1,0 +1,19 @@
+# Образ CT: Continuous Training service (порт 8002)
+FROM python:3.10-slim
+
+# libgomp1 — рантайм OpenMP для HistGradientBoostingClassifier
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Сначала зависимости — кэш слоёв переиспользуется при изменении кода
+COPY requirements-ct.txt .
+RUN pip install --no-cache-dir -r requirements-ct.txt
+
+COPY src src
+COPY app app
+
+EXPOSE 8002
+
+CMD ["uvicorn", "src.ct.service:app", "--host", "0.0.0.0", "--port", "8002"]

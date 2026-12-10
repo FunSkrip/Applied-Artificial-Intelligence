@@ -6,3 +6,4 @@ scikit-learn
 pandas
 numpy
 pyarrow
+prometheus-client>=0.20,<1.0

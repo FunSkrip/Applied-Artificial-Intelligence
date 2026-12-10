@@ -1,0 +1,54 @@
+# Alert rules ЛР7–8. Expr/for — строго по docs/lab7-8_contracts.md §7.
+groups:
+  - name: nyc-taxi-drift
+    interval: 10s
+    rules:
+      - alert: DatasetDriftDetected
+        expr: nyc_taxi_dataset_drift == 1
+        for: 30s
+        labels:
+          severity: warning
+          component: monitor
+        annotations:
+          summary: "Dataset drift detected"
+          description: "Evidently reports dataset drift for the NYC Taxi inference window (nyc_taxi_dataset_drift=1)."
+
+      - alert: HighDriftShare
+        expr: nyc_taxi_drift_share > 0.4
+        for: 30s
+        labels:
+          severity: critical
+          component: monitor
+        annotations:
+          summary: "High drift share"
+          description: "Share of drifted features is above 0.4 (nyc_taxi_drift_share={{ $value | humanizePercentage }})."
+
+      - alert: PredictionDriftDetected
+        expr: nyc_taxi_prediction_drift > 0.6
+        for: 30s
+        labels:
+          severity: warning
+          component: monitor
+        annotations:
+          summary: "Prediction drift detected"
+          description: "Prediction drift score is above 0.6 (nyc_taxi_prediction_drift={{ $value }})."
+
+      - alert: ModelQualityDrop
+        expr: nyc_taxi_quality_available == 1 and nyc_taxi_model_roc_auc < 0.85
+        for: 30s
+        labels:
+          severity: critical
+          component: monitor
+        annotations:
+          summary: "Model quality drop"
+          description: "Labeled window is available and ROC AUC is below 0.85 (nyc_taxi_model_roc_auc={{ $value }})."
+
+      - alert: MonitorStale
+        expr: time() - nyc_taxi_monitor_last_success_timestamp > 120
+        for: 1m
+        labels:
+          severity: warning
+          component: monitor
+        annotations:
+          summary: "Monitor is stale"
+          description: "No successful monitor run for more than 120 seconds (last success {{ $value | humanizeDuration }} ago)."

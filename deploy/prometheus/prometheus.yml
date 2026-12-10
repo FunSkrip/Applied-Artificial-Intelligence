@@ -1,0 +1,45 @@
+# Prometheus: сбор метрик API, monitor и CT каждые 10 секунд.
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+  external_labels:
+    stack: nyc-taxi-lab8
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+scrape_configs:
+  - job_name: api
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - api:8000
+        labels:
+          service: api
+
+  - job_name: monitor
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - monitor:8001
+        labels:
+          service: monitor
+
+  - job_name: ct
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - ct:8002
+        labels:
+          service: ct
+
+  - job_name: prometheus
+    static_configs:
+      - targets:
+          - localhost:9090

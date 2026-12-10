@@ -1,0 +1,21 @@
+# Alertmanager: все warning/critical уходят вебхуком в CT.
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: ct-webhook
+  group_by: [alertname]
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 5m
+  routes:
+    - matchers:
+        - severity =~ "warning|critical"
+      receiver: ct-webhook
+      repeat_interval: 5m
+
+receivers:
+  - name: ct-webhook
+    webhook_configs:
+      - url: http://ct:8002/webhook
+        send_resolved: true
